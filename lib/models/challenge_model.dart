@@ -58,6 +58,9 @@ class ChallengeModel {
   @HiveField(16)
   final DateTime? lastCheckInDate;
 
+  @HiveField(17)
+  final Map<String, String>? dayExperiences;
+
   ChallengeModel({
     required this.id,
     required this.title,
@@ -76,6 +79,7 @@ class ChallengeModel {
     this.status = 'active',
     this.dayStatuses = const [],
     this.lastCheckInDate,
+    this.dayExperiences = const {},
   });
 
   /// Calculate progress percentage based on completed days
@@ -108,6 +112,7 @@ class ChallengeModel {
     String? status,
     List<String>? dayStatuses,
     DateTime? lastCheckInDate,
+    Map<String, String>? dayExperiences,
   }) {
     return ChallengeModel(
       id: id ?? this.id,
@@ -127,6 +132,7 @@ class ChallengeModel {
       status: status ?? this.status,
       dayStatuses: dayStatuses ?? this.dayStatuses,
       lastCheckInDate: lastCheckInDate ?? this.lastCheckInDate,
+      dayExperiences: dayExperiences ?? this.dayExperiences,
     );
   }
 

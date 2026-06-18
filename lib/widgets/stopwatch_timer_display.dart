@@ -45,30 +45,45 @@ class StopwatchTimerDisplay extends StatelessWidget {
     final seconds = components['seconds']!;
     final milliseconds = components['milliseconds']!;
 
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        // Day section (only shown if days > 0)
-        if (days > 0)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _buildTimeSection(
-              context,
-              days,
-              'day${days == 1 ? '' : 's'}',
-              timeMs,
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // Day section (only shown if days > 0)
+          if (days > 0)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _buildTimeSection(
+                context,
+                days,
+                'day${days == 1 ? '' : 's'}',
+                timeMs,
+              ),
             ),
-          ),
-
-        // Main time display
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            // Hour section (only shown if hours > 0 or days > 0)
-            if (hours > 0 || days > 0) ...[
-              _buildTimeUnit(context, hours, 'h'),
+  
+          // Main time display
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              // Hour section (only shown if hours > 0 or days > 0)
+              if (hours > 0 || days > 0) ...[
+                _buildTimeUnit(context, hours, 'h'),
+                const SizedBox(width: 8),
+                Text(
+                  ':',
+                  style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                ),
+                const SizedBox(width: 8),
+              ],
+  
+              // Minutes
+              _buildTimeUnit(context, minutes, 'm'),
               const SizedBox(width: 8),
               Text(
                 ':',
@@ -78,44 +93,32 @@ class StopwatchTimerDisplay extends StatelessWidget {
                     ),
               ),
               const SizedBox(width: 8),
-            ],
-
-            // Minutes
-            _buildTimeUnit(context, minutes, 'm'),
-            const SizedBox(width: 8),
-            Text(
-              ':',
-              style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.primary,
+  
+              // Seconds
+              _buildTimeUnit(context, seconds, 's'),
+              const SizedBox(width: 8),
+  
+              // Milliseconds (smaller size)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    milliseconds.toString().padLeft(2, '0'),
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'monospace',
+                        ),
                   ),
-            ),
-            const SizedBox(width: 8),
-
-            // Seconds
-            _buildTimeUnit(context, seconds, 's'),
-            const SizedBox(width: 8),
-
-            // Milliseconds (smaller size)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  milliseconds.toString().padLeft(2, '0'),
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'monospace',
-                      ),
-                ),
-                Text(
-                  'ms',
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ],
+                  Text(
+                    'ms',
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 

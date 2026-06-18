@@ -34,13 +34,14 @@ class ChallengeModelAdapter extends TypeAdapter<ChallengeModel> {
       status: fields[14] as String,
       dayStatuses: (fields[15] as List).cast<String>(),
       lastCheckInDate: fields[16] as DateTime?,
+      dayExperiences: (fields[17] as Map?)?.cast<String, String>(),
     );
   }
 
   @override
   void write(BinaryWriter writer, ChallengeModel obj) {
     writer
-      ..writeByte(17)
+      ..writeByte(18)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -74,7 +75,9 @@ class ChallengeModelAdapter extends TypeAdapter<ChallengeModel> {
       ..writeByte(15)
       ..write(obj.dayStatuses)
       ..writeByte(16)
-      ..write(obj.lastCheckInDate);
+      ..write(obj.lastCheckInDate)
+      ..writeByte(17)
+      ..write(obj.dayExperiences);
   }
 
   @override

@@ -280,6 +280,147 @@ class ChallengeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Delete multiple challenges
+  Future<void> deleteMultipleChallenges(List<String> ids) async {
+    try {
+      for (final id in ids) {
+        await _storageService.deleteChallenge(id);
+        _challenges.removeWhere((c) => c.id == id);
+      }
+      _errorMessage = null;
+    } catch (e) {
+      _errorMessage = 'Failed to delete selected challenges';
+    }
+    notifyListeners();
+  }
+
+  /// Edit a challenge (updates name, description, duration days, dayStatuses, and endDate)
+  Future<void> editChallenge(
+    String id, {
+    required String title,
+    required int durationDays,
+    String? description,
+  }) async {
+    try {
+      final index = _challenges.indexWhere((c) => c.id == id);
+      if (index != -1) {
+        final challenge = _challenges[index];
+        
+        // Adjust dayStatuses based on durationDays changes
+        List<String> updatedStatuses = List<String>.from(challenge.dayStatuses);
+        if (durationDays > challenge.durationDays) {
+          // Append 'pending' for extra days
+          updatedStatuses.addAll(
+            List<String>.generate(durationDays - challenge.durationDays, (_) => 'pending'),
+          );
+        } else if (durationDays < challenge.durationDays) {
+          // Truncate dayStatuses
+          updatedStatuses = updatedStatuses.sublist(0, durationDays);
+        }
+
+        final newEndDate = challenge.startDate.add(Duration(days: durationDays - 1));
+        
+        // Recalculate completedDays based on new status list
+        final completedDays = updatedStatuses.where((s) => s == 'completed').length;
+        
+        // Check completion state
+        bool isNowComplete = true;
+        for (var status in updatedStatuses) {
+          if (status == 'pending') {
+            isNowComplete = false;
+            break;
+          }
+        }
+
+        final updatedChallenge = challenge.copyWith(
+          title: title,
+          description: description,
+          durationDays: durationDays,
+          dayStatuses: updatedStatuses,
+          endDate: newEndDate,
+          completedDays: completedDays,
+          isCompleted: isNowComplete,
+          status: isNowComplete ? 'completed' : (challenge.status == 'completed' ? 'active' : challenge.status),
+          updatedAt: DateTime.now(),
+        );
+
+        await _storageService.saveChallenge(updatedChallenge);
+        _challenges[index] = updatedChallenge;
+        _errorMessage = null;
+        notifyListeners();
+      }
+    } catch (e) {
+      _errorMessage = 'Failed to edit challenge';
+      notifyListeners();
+    }
+  }
+
+  /// Add or update an experience for a specific day of a challenge
+  Future<void> addOrUpdateExperience(
+    String challengeId,
+    String dayKey,
+    String experience, {
+    String? existingUniqueKey,
+  }) async {
+    try {
+      final index = _challenges.indexWhere((c) => c.id == challengeId);
+      if (index != -1) {
+        final challenge = _challenges[index];
+        final updatedExperiences = Map<String, String>.from(challenge.dayExperiences ?? {});
+        
+        if (existingUniqueKey != null) {
+          updatedExperiences[existingUniqueKey] = experience;
+        } else {
+          final uniqueKey = "${dayKey}_${DateTime.now().millisecondsSinceEpoch}";
+          updatedExperiences[uniqueKey] = experience;
+        }
+
+        final updatedChallenge = challenge.copyWith(
+          dayExperiences: updatedExperiences,
+          updatedAt: DateTime.now(),
+        );
+
+        await _storageService.saveChallenge(updatedChallenge);
+        _challenges[index] = updatedChallenge;
+        _errorMessage = null;
+        notifyListeners();
+      }
+    } catch (e) {
+      _errorMessage = 'Failed to save experience';
+      notifyListeners();
+    }
+  }
+
+  /// Delete one or more experiences from a challenge
+  Future<void> deleteExperiences(
+    String challengeId,
+    List<String> dayKeys,
+  ) async {
+    try {
+      final index = _challenges.indexWhere((c) => c.id == challengeId);
+      if (index != -1) {
+        final challenge = _challenges[index];
+        final updatedExperiences = Map<String, String>.from(challenge.dayExperiences ?? {});
+        for (final key in dayKeys) {
+          updatedExperiences.remove(key);
+        }
+
+        final updatedChallenge = challenge.copyWith(
+          dayExperiences: updatedExperiences,
+          updatedAt: DateTime.now(),
+        );
+
+        await _storageService.saveChallenge(updatedChallenge);
+        _challenges[index] = updatedChallenge;
+        _errorMessage = null;
+        notifyListeners();
+      }
+    } catch (e) {
+      _errorMessage = 'Failed to delete experience(s)';
+      notifyListeners();
+    }
+  }
+
   /// Get challenge by ID
   ChallengeModel? getChallengeById(String id) {
     try {
